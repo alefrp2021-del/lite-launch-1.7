@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.lite.launcher'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.lite.launcher'
+        minSdk 19          // Android 4.4 en adelante: cubre prácticamente todos los TV box
+        targetSdk 34
+        versionCode 7
+        versionName '1.7'
+    }
+
+    // Firma fija para poder actualizar sin desinstalar (y para vender).
+    // GitHub la arma desde los "secrets"; si no están, usa la firma de prueba.
+    def signStore = System.getenv("SIGN_STORE")
+    signingConfigs {
+        release {
+            if (signStore) {
+                storeFile file(signStore)
+                storePassword System.getenv("SIGN_PASSWORD")
+                keyAlias "lite"
+                keyPassword System.getenv("SIGN_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true          // R8: achica y optimiza el código
+            shrinkResources true        // quita recursos sin usar
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            signingConfig signStore ? signingConfigs.release : signingConfigs.debug
+        }
+    }
+
+    lint {
+        checkReleaseBuilds false
+        abortOnError false
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_1_8
+        targetCompatibility JavaVersion.VERSION_1_8
+    }
+}
+// Sin dependencias: ni AndroidX ni librerías externas.

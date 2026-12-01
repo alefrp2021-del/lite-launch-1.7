@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Lite Launcher</string>
+    <string name="watcher_label">Lite Launcher: mantener como inicio</string>
+    <string name="watcher_desc">Abre Lite Launcher cada vez que aparece el launcher de fábrica (al encender la TV o al apretar INICIO). Evita la pantalla negra. No lee el contenido de la pantalla.</string>
+</resources>
