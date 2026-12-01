@@ -10,7 +10,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
@@ -18,6 +18,39 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
+
+      # Arreglo de pantalla negra: permite que el launcher vea las apps instaladas (Android 11+)
+      - name: Agregar <queries> al manifest
+        run: |
+          python3 - <<'EOF'
+          import re, pathlib
+          p = pathlib.Path("app/src/main/AndroidManifest.xml")
+          xml = p.read_text(encoding="utf-8")
+
+          bloque = """
+              <queries>
+                  <intent>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LAUNCHER" />
+                  </intent>
+                  <intent>
+                      <action android:name="android.intent.action.MAIN" />
+                      <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+                  </intent>
+              </queries>
+          """
+
+          if "<queries>" in xml:
+              print("El manifest ya tiene <queries>, no se modifica.")
+          else:
+              xml, n = re.subn(r"(\s*<application\b)", bloque + r"\1", xml, count=1)
+              if n == 0:
+                  raise SystemExit("ERROR: no se encontro <application> en el manifest")
+              p.write_text(xml, encoding="utf-8")
+              print("<queries> agregado al manifest.")
+          EOF
+          echo "----- Manifest final -----"
+          cat app/src/main/AndroidManifest.xml
 
       # Firma fija (opcional): usa los secrets KEYSTORE_BASE64 y KEYSTORE_PASSWORD
       - name: Preparar firma
